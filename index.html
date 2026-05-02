@@ -1,0 +1,1831 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>SwiftSave – Download Instagram, TikTok, YouTube & More</title>
+<meta name="description" content="SwiftSave is a free, fast, and secure online tool to download videos, photos, Reels, Stories, IGTV from Instagram, TikTok, YouTube, Facebook and more in HD quality.">
+<meta name="keywords" content="instagram downloader, video downloader, reels downloader, tiktok downloader, youtube downloader, free video download">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;600;700;800&family=DM+Sans:ital,opsz,wght@0,9..40,300;0,9..40,400;0,9..40,500;1,9..40,300&display=swap" rel="stylesheet">
+
+<!-- Google AdSense (Replace with real publisher ID) -->
+<!-- <script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-XXXXXXXXXXXXXXXX" crossorigin="anonymous"></script> -->
+
+<style>
+  :root {
+    --bg: #0a0a0f;
+    --bg2: #111118;
+    --bg3: #181825;
+    --card: #1c1c2a;
+    --border: #2a2a3d;
+    --accent: #6c63ff;
+    --accent2: #ff6584;
+    --accent3: #43e8d8;
+    --gold: #f5c842;
+    --text: #e8e8f0;
+    --muted: #7b7b96;
+    --light: #b0b0c8;
+    --radius: 16px;
+    --radius-sm: 10px;
+    --glow: 0 0 40px rgba(108,99,255,0.25);
+    --shadow: 0 20px 60px rgba(0,0,0,0.5);
+  }
+
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+  html { scroll-behavior: smooth; }
+
+  body {
+    font-family: 'DM Sans', sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    min-height: 100vh;
+    overflow-x: hidden;
+  }
+
+  /* ---- NOISE TEXTURE OVERLAY ---- */
+  body::before {
+    content: '';
+    position: fixed;
+    inset: 0;
+    background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noise'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noise)' opacity='0.03'/%3E%3C/svg%3E");
+    pointer-events: none;
+    z-index: 1000;
+    opacity: 0.4;
+  }
+
+  /* ---- BACKGROUND GLOW BLOBS ---- */
+  .bg-blob {
+    position: fixed;
+    border-radius: 50%;
+    filter: blur(120px);
+    pointer-events: none;
+    z-index: 0;
+  }
+  .blob1 { width: 600px; height: 600px; background: rgba(108,99,255,0.12); top: -200px; left: -200px; }
+  .blob2 { width: 500px; height: 500px; background: rgba(255,101,132,0.08); bottom: -150px; right: -150px; }
+  .blob3 { width: 400px; height: 400px; background: rgba(67,232,216,0.06); top: 40%; left: 50%; transform: translate(-50%,-50%); }
+
+  /* ---- HEADER ---- */
+  header {
+    position: sticky;
+    top: 0;
+    z-index: 100;
+    backdrop-filter: blur(20px);
+    background: rgba(10,10,15,0.85);
+    border-bottom: 1px solid var(--border);
+  }
+
+  nav {
+    max-width: 1200px;
+    margin: 0 auto;
+    padding: 0 24px;
+    height: 64px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+  }
+
+  .logo {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    text-decoration: none;
+    font-family: 'Syne', sans-serif;
+    font-weight: 800;
+    font-size: 1.4rem;
+    color: var(--text);
+    letter-spacing: -0.5px;
+  }
+
+  .logo-icon {
+    width: 36px; height: 36px;
+    background: linear-gradient(135deg, var(--accent), var(--accent2));
+    border-radius: 10px;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 18px;
+    box-shadow: 0 0 20px rgba(108,99,255,0.4);
+  }
+
+  .logo span { color: var(--accent); }
+
+  .nav-links {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    list-style: none;
+  }
+
+  .nav-links a {
+    text-decoration: none;
+    color: var(--muted);
+    font-size: 0.875rem;
+    font-weight: 500;
+    padding: 6px 14px;
+    border-radius: 8px;
+    transition: all 0.2s;
+  }
+
+  .nav-links a:hover { color: var(--text); background: var(--bg3); }
+
+  .nav-cta {
+    background: linear-gradient(135deg, var(--accent), #8b5cf6) !important;
+    color: white !important;
+    padding: 8px 18px !important;
+    box-shadow: 0 0 20px rgba(108,99,255,0.3);
+  }
+
+  .nav-cta:hover { transform: translateY(-1px); box-shadow: 0 0 30px rgba(108,99,255,0.5) !important; }
+
+  .hamburger { display: none; background: none; border: none; color: var(--text); cursor: pointer; font-size: 1.4rem; }
+
+  /* ---- HERO ---- */
+  .hero {
+    position: relative;
+    z-index: 1;
+    max-width: 1200px;
+    margin: 0 auto;
+    padding: 80px 24px 60px;
+    text-align: center;
+  }
+
+  .hero-badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    background: rgba(108,99,255,0.15);
+    border: 1px solid rgba(108,99,255,0.3);
+    border-radius: 50px;
+    padding: 6px 16px;
+    font-size: 0.8rem;
+    color: var(--accent3);
+    font-weight: 500;
+    margin-bottom: 28px;
+    animation: fadeUp 0.6s ease both;
+  }
+
+  .badge-dot {
+    width: 6px; height: 6px;
+    background: var(--accent3);
+    border-radius: 50%;
+    animation: pulse 2s infinite;
+  }
+
+  @keyframes pulse {
+    0%, 100% { opacity: 1; transform: scale(1); }
+    50% { opacity: 0.5; transform: scale(0.8); }
+  }
+
+  h1 {
+    font-family: 'Syne', sans-serif;
+    font-size: clamp(2.4rem, 6vw, 4rem);
+    font-weight: 800;
+    line-height: 1.1;
+    letter-spacing: -2px;
+    margin-bottom: 20px;
+    animation: fadeUp 0.6s 0.1s ease both;
+  }
+
+  h1 .gradient-text {
+    background: linear-gradient(135deg, var(--accent) 0%, var(--accent2) 50%, var(--accent3) 100%);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    background-clip: text;
+  }
+
+  .hero-sub {
+    font-size: clamp(1rem, 2.5vw, 1.15rem);
+    color: var(--light);
+    max-width: 600px;
+    margin: 0 auto 40px;
+    line-height: 1.7;
+    font-weight: 300;
+    animation: fadeUp 0.6s 0.2s ease both;
+  }
+
+  @keyframes fadeUp {
+    from { opacity: 0; transform: translateY(24px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+
+  /* ---- PLATFORM TABS ---- */
+  .platform-tabs {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    flex-wrap: wrap;
+    margin-bottom: 28px;
+    animation: fadeUp 0.6s 0.3s ease both;
+  }
+
+  .platform-tab {
+    display: flex;
+    align-items: center;
+    gap: 7px;
+    padding: 9px 18px;
+    border-radius: 50px;
+    border: 1px solid var(--border);
+    background: var(--card);
+    color: var(--muted);
+    font-size: 0.85rem;
+    font-weight: 500;
+    cursor: pointer;
+    transition: all 0.25s;
+    user-select: none;
+  }
+
+  .platform-tab:hover { border-color: var(--accent); color: var(--text); }
+  .platform-tab.active {
+    border-color: var(--accent);
+    background: rgba(108,99,255,0.15);
+    color: var(--text);
+    box-shadow: 0 0 15px rgba(108,99,255,0.2);
+  }
+
+  .platform-icon { font-size: 1rem; }
+
+  /* ---- DOWNLOAD BOX ---- */
+  .download-box {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 28px;
+    max-width: 780px;
+    margin: 0 auto;
+    animation: fadeUp 0.6s 0.4s ease both;
+    box-shadow: var(--shadow), inset 0 1px 0 rgba(255,255,255,0.05);
+    position: relative;
+    overflow: hidden;
+  }
+
+  .download-box::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(135deg, rgba(108,99,255,0.05) 0%, transparent 60%);
+    pointer-events: none;
+  }
+
+  .input-row {
+    display: flex;
+    gap: 12px;
+  }
+
+  .url-input {
+    flex: 1;
+    background: var(--bg2);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-sm);
+    padding: 14px 18px;
+    font-size: 0.95rem;
+    font-family: 'DM Sans', sans-serif;
+    color: var(--text);
+    outline: none;
+    transition: all 0.25s;
+    min-width: 0;
+  }
+
+  .url-input::placeholder { color: var(--muted); }
+  .url-input:focus { border-color: var(--accent); box-shadow: 0 0 0 3px rgba(108,99,255,0.15); }
+
+  .paste-btn {
+    background: var(--bg3);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-sm);
+    padding: 14px 16px;
+    color: var(--muted);
+    cursor: pointer;
+    font-size: 0.85rem;
+    font-family: 'DM Sans', sans-serif;
+    font-weight: 500;
+    transition: all 0.2s;
+    white-space: nowrap;
+    display: flex; align-items: center; gap: 6px;
+  }
+
+  .paste-btn:hover { color: var(--text); border-color: var(--accent); }
+
+  .download-btn {
+    background: linear-gradient(135deg, var(--accent) 0%, #8b5cf6 100%);
+    border: none;
+    border-radius: var(--radius-sm);
+    padding: 14px 28px;
+    color: white;
+    font-size: 0.95rem;
+    font-family: 'Syne', sans-serif;
+    font-weight: 700;
+    cursor: pointer;
+    transition: all 0.25s;
+    display: flex; align-items: center; gap: 8px;
+    letter-spacing: 0.3px;
+    white-space: nowrap;
+    box-shadow: 0 4px 20px rgba(108,99,255,0.4);
+  }
+
+  .download-btn:hover { transform: translateY(-2px); box-shadow: 0 8px 30px rgba(108,99,255,0.6); }
+  .download-btn:active { transform: translateY(0); }
+
+  .download-btn .btn-icon { font-size: 1.1rem; }
+  .download-btn.loading .btn-icon { animation: spin 1s linear infinite; }
+
+  @keyframes spin { from { transform: rotate(0deg); } to { transform: rotate(360deg); } }
+
+  .input-hint {
+    margin-top: 12px;
+    font-size: 0.8rem;
+    color: var(--muted);
+    display: flex;
+    align-items: center;
+    gap: 16px;
+    flex-wrap: wrap;
+  }
+
+  .hint-item { display: flex; align-items: center; gap: 5px; }
+  .hint-dot { width: 5px; height: 5px; border-radius: 50%; background: var(--accent3); }
+
+  /* ---- RESULT AREA ---- */
+  .result-area {
+    display: none;
+    margin-top: 24px;
+    padding-top: 24px;
+    border-top: 1px solid var(--border);
+  }
+
+  .result-area.show { display: block; animation: fadeUp 0.4s ease both; }
+
+  .result-preview {
+    display: flex;
+    gap: 16px;
+    align-items: flex-start;
+  }
+
+  .result-thumb {
+    width: 120px;
+    height: 80px;
+    border-radius: 10px;
+    background: linear-gradient(135deg, var(--bg3), var(--border));
+    flex-shrink: 0;
+    overflow: hidden;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 2rem;
+    position: relative;
+  }
+
+  .result-info { flex: 1; min-width: 0; }
+  .result-title { font-family: 'Syne', sans-serif; font-weight: 600; margin-bottom: 6px; font-size: 0.95rem; }
+  .result-meta { font-size: 0.8rem; color: var(--muted); margin-bottom: 14px; }
+
+  .quality-options {
+    display: flex;
+    gap: 8px;
+    flex-wrap: wrap;
+  }
+
+  .quality-btn {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    padding: 8px 16px;
+    border-radius: 8px;
+    border: 1px solid var(--border);
+    background: var(--bg3);
+    color: var(--text);
+    font-size: 0.82rem;
+    font-family: 'DM Sans', sans-serif;
+    font-weight: 500;
+    cursor: pointer;
+    transition: all 0.2s;
+  }
+
+  .quality-btn:hover { border-color: var(--accent); background: rgba(108,99,255,0.1); }
+  .quality-btn.best {
+    background: linear-gradient(135deg, var(--accent), #8b5cf6);
+    border-color: transparent;
+    color: white;
+    box-shadow: 0 4px 15px rgba(108,99,255,0.3);
+  }
+
+  .quality-tag {
+    background: rgba(245,200,66,0.2);
+    color: var(--gold);
+    font-size: 0.65rem;
+    padding: 2px 6px;
+    border-radius: 4px;
+    font-weight: 700;
+    letter-spacing: 0.5px;
+  }
+
+  /* ---- AD SPACES ---- */
+  .ad-space {
+    background: var(--bg2);
+    border: 1px dashed var(--border);
+    border-radius: var(--radius);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    color: var(--muted);
+    font-size: 0.75rem;
+    letter-spacing: 1px;
+    text-transform: uppercase;
+    position: relative;
+    overflow: hidden;
+    z-index: 1;
+  }
+
+  .ad-space::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(135deg, rgba(108,99,255,0.03), transparent);
+  }
+
+  .ad-top { height: 90px; max-width: 728px; margin: 20px auto; }
+  .ad-mid { height: 250px; max-width: 970px; margin: 0 auto 40px; }
+  .ad-sidebar { height: 600px; width: 300px; }
+
+  /* ---- STATS STRIP ---- */
+  .stats-strip {
+    position: relative; z-index: 1;
+    background: var(--bg2);
+    border-top: 1px solid var(--border);
+    border-bottom: 1px solid var(--border);
+    padding: 20px 24px;
+  }
+
+  .stats-inner {
+    max-width: 1200px;
+    margin: 0 auto;
+    display: flex;
+    align-items: center;
+    justify-content: space-around;
+    gap: 20px;
+    flex-wrap: wrap;
+  }
+
+  .stat-item { text-align: center; }
+  .stat-number {
+    font-family: 'Syne', sans-serif;
+    font-size: 1.8rem;
+    font-weight: 800;
+    background: linear-gradient(135deg, var(--accent), var(--accent3));
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    background-clip: text;
+  }
+  .stat-label { font-size: 0.8rem; color: var(--muted); margin-top: 2px; }
+
+  /* ---- PLATFORMS SECTION ---- */
+  .section {
+    position: relative; z-index: 1;
+    max-width: 1200px;
+    margin: 0 auto;
+    padding: 80px 24px;
+  }
+
+  .section-header { text-align: center; margin-bottom: 48px; }
+  .section-label {
+    display: inline-block;
+    font-size: 0.75rem;
+    font-weight: 600;
+    letter-spacing: 2px;
+    text-transform: uppercase;
+    color: var(--accent);
+    margin-bottom: 12px;
+  }
+
+  .section-title {
+    font-family: 'Syne', sans-serif;
+    font-size: clamp(1.8rem, 4vw, 2.6rem);
+    font-weight: 800;
+    letter-spacing: -1px;
+    line-height: 1.2;
+    margin-bottom: 14px;
+  }
+
+  .section-desc { color: var(--light); font-size: 1rem; max-width: 500px; margin: 0 auto; line-height: 1.7; }
+
+  /* ---- PLATFORM CARDS ---- */
+  .platform-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(160px, 1fr));
+    gap: 16px;
+  }
+
+  .platform-card {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 28px 20px;
+    text-align: center;
+    cursor: pointer;
+    transition: all 0.3s;
+    position: relative;
+    overflow: hidden;
+    text-decoration: none;
+    color: inherit;
+    display: block;
+  }
+
+  .platform-card::before {
+    content: '';
+    position: absolute;
+    bottom: 0; left: 0; right: 0;
+    height: 3px;
+    background: var(--card-accent, var(--accent));
+    transform: scaleX(0);
+    transition: transform 0.3s;
+  }
+
+  .platform-card:hover::before { transform: scaleX(1); }
+  .platform-card:hover { transform: translateY(-6px); border-color: var(--card-accent, var(--accent)); box-shadow: 0 20px 40px rgba(0,0,0,0.3); }
+
+  .platform-card .p-icon { font-size: 2.8rem; margin-bottom: 14px; display: block; }
+  .platform-card .p-name { font-family: 'Syne', sans-serif; font-weight: 700; font-size: 1rem; margin-bottom: 6px; }
+  .platform-card .p-types { font-size: 0.75rem; color: var(--muted); line-height: 1.5; }
+
+  /* ---- HOW IT WORKS ---- */
+  .steps-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+    gap: 24px;
+  }
+
+  .step-card {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 32px 24px;
+    position: relative;
+    overflow: hidden;
+    transition: all 0.3s;
+  }
+
+  .step-card:hover { transform: translateY(-4px); border-color: var(--accent); }
+
+  .step-number {
+    font-family: 'Syne', sans-serif;
+    font-size: 4rem;
+    font-weight: 800;
+    color: rgba(108,99,255,0.15);
+    line-height: 1;
+    position: absolute;
+    top: 16px; right: 20px;
+  }
+
+  .step-icon-wrap {
+    width: 48px; height: 48px;
+    border-radius: 12px;
+    background: rgba(108,99,255,0.15);
+    display: flex; align-items: center; justify-content: center;
+    font-size: 1.4rem;
+    margin-bottom: 18px;
+  }
+
+  .step-card h3 {
+    font-family: 'Syne', sans-serif;
+    font-weight: 700;
+    font-size: 1.05rem;
+    margin-bottom: 10px;
+  }
+
+  .step-card p { color: var(--light); font-size: 0.875rem; line-height: 1.7; }
+
+  /* ---- FEATURES GRID ---- */
+  .features-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+    gap: 20px;
+  }
+
+  .feature-card {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 28px;
+    transition: all 0.3s;
+    position: relative;
+    overflow: hidden;
+  }
+
+  .feature-card:hover { transform: translateY(-4px); border-color: var(--border); box-shadow: var(--glow); }
+
+  .feature-icon {
+    width: 52px; height: 52px;
+    border-radius: 14px;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 1.5rem;
+    margin-bottom: 18px;
+  }
+
+  .feature-card h3 {
+    font-family: 'Syne', sans-serif;
+    font-weight: 700;
+    font-size: 1.05rem;
+    margin-bottom: 10px;
+  }
+
+  .feature-card p { color: var(--light); font-size: 0.875rem; line-height: 1.7; }
+
+  /* ---- TESTIMONIALS ---- */
+  .reviews-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+    gap: 20px;
+  }
+
+  .review-card {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 24px;
+    transition: all 0.3s;
+  }
+
+  .review-card:hover { transform: translateY(-4px); border-color: var(--accent); }
+
+  .stars { color: var(--gold); font-size: 0.9rem; margin-bottom: 14px; letter-spacing: 2px; }
+  .review-text { color: var(--light); font-size: 0.875rem; line-height: 1.7; margin-bottom: 18px; font-style: italic; }
+
+  .reviewer {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+  }
+
+  .reviewer-avatar {
+    width: 38px; height: 38px;
+    border-radius: 50%;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 1.1rem;
+    font-weight: 700;
+    color: white;
+    flex-shrink: 0;
+  }
+
+  .reviewer-name { font-family: 'Syne', sans-serif; font-weight: 600; font-size: 0.9rem; }
+  .reviewer-role { font-size: 0.75rem; color: var(--muted); }
+
+  /* ---- FAQ ---- */
+  .faq-list { max-width: 720px; margin: 0 auto; display: flex; flex-direction: column; gap: 12px; }
+
+  .faq-item {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-sm);
+    overflow: hidden;
+    transition: border-color 0.2s;
+  }
+
+  .faq-item.open { border-color: var(--accent); }
+
+  .faq-q {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 18px 22px;
+    cursor: pointer;
+    font-family: 'Syne', sans-serif;
+    font-weight: 600;
+    font-size: 0.95rem;
+    gap: 12px;
+    user-select: none;
+  }
+
+  .faq-arrow {
+    width: 28px; height: 28px;
+    border-radius: 50%;
+    background: var(--bg3);
+    display: flex; align-items: center; justify-content: center;
+    font-size: 0.8rem;
+    flex-shrink: 0;
+    transition: all 0.3s;
+  }
+
+  .faq-item.open .faq-arrow { background: var(--accent); transform: rotate(180deg); }
+
+  .faq-a {
+    max-height: 0;
+    overflow: hidden;
+    transition: max-height 0.35s ease, padding 0.2s;
+    padding: 0 22px;
+    color: var(--light);
+    font-size: 0.875rem;
+    line-height: 1.8;
+  }
+
+  .faq-item.open .faq-a { max-height: 300px; padding: 0 22px 18px; }
+
+  /* ---- FORMATS TABLE ---- */
+  .formats-section {
+    background: var(--bg2);
+    border-top: 1px solid var(--border);
+    border-bottom: 1px solid var(--border);
+    position: relative; z-index: 1;
+  }
+
+  .formats-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+    gap: 20px;
+  }
+
+  .format-card {
+    background: var(--bg3);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-sm);
+    padding: 20px;
+    text-align: center;
+    transition: all 0.2s;
+  }
+
+  .format-card:hover { border-color: var(--accent3); transform: translateY(-3px); }
+
+  .format-badge {
+    display: inline-block;
+    background: rgba(67,232,216,0.15);
+    color: var(--accent3);
+    border: 1px solid rgba(67,232,216,0.3);
+    border-radius: 6px;
+    padding: 4px 12px;
+    font-size: 0.8rem;
+    font-weight: 700;
+    letter-spacing: 0.5px;
+    margin-bottom: 10px;
+    font-family: 'Syne', sans-serif;
+  }
+
+  .format-desc { font-size: 0.8rem; color: var(--muted); line-height: 1.5; }
+
+  /* ---- FOOTER ---- */
+  footer {
+    position: relative; z-index: 1;
+    background: var(--bg2);
+    border-top: 1px solid var(--border);
+    padding: 60px 24px 30px;
+  }
+
+  .footer-inner {
+    max-width: 1200px;
+    margin: 0 auto;
+  }
+
+  .footer-top {
+    display: grid;
+    grid-template-columns: 2fr 1fr 1fr 1fr;
+    gap: 40px;
+    margin-bottom: 48px;
+  }
+
+  .footer-brand p { color: var(--muted); font-size: 0.875rem; line-height: 1.7; margin: 14px 0 20px; }
+
+  .social-links { display: flex; gap: 10px; }
+
+  .social-link {
+    width: 36px; height: 36px;
+    border-radius: 9px;
+    background: var(--bg3);
+    border: 1px solid var(--border);
+    display: flex; align-items: center; justify-content: center;
+    text-decoration: none;
+    font-size: 1rem;
+    transition: all 0.2s;
+  }
+
+  .social-link:hover { border-color: var(--accent); background: rgba(108,99,255,0.15); transform: translateY(-2px); }
+
+  .footer-col h4 {
+    font-family: 'Syne', sans-serif;
+    font-weight: 700;
+    font-size: 0.9rem;
+    margin-bottom: 16px;
+    color: var(--text);
+  }
+
+  .footer-col ul { list-style: none; display: flex; flex-direction: column; gap: 10px; }
+  .footer-col a { text-decoration: none; color: var(--muted); font-size: 0.85rem; transition: color 0.2s; }
+  .footer-col a:hover { color: var(--accent); }
+
+  .footer-bottom {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding-top: 24px;
+    border-top: 1px solid var(--border);
+    font-size: 0.8rem;
+    color: var(--muted);
+    flex-wrap: wrap;
+    gap: 12px;
+  }
+
+  .footer-bottom a { color: var(--muted); text-decoration: none; }
+  .footer-bottom a:hover { color: var(--accent); }
+
+  /* ---- NOTIFICATION TOAST ---- */
+  .toast {
+    position: fixed;
+    bottom: 24px;
+    right: 24px;
+    background: var(--card);
+    border: 1px solid var(--accent);
+    border-radius: var(--radius-sm);
+    padding: 14px 20px;
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    font-size: 0.875rem;
+    box-shadow: 0 20px 40px rgba(0,0,0,0.5);
+    z-index: 9999;
+    transform: translateX(120%);
+    transition: transform 0.4s cubic-bezier(0.34,1.56,0.64,1);
+  }
+
+  .toast.show { transform: translateX(0); }
+  .toast-icon { font-size: 1.2rem; }
+
+  /* ---- PROGRESS BAR ---- */
+  .progress-bar {
+    height: 4px;
+    background: var(--border);
+    border-radius: 4px;
+    margin-top: 14px;
+    overflow: hidden;
+    display: none;
+  }
+  .progress-bar.show { display: block; }
+  .progress-fill {
+    height: 100%;
+    background: linear-gradient(90deg, var(--accent), var(--accent3));
+    border-radius: 4px;
+    width: 0%;
+    transition: width 0.4s ease;
+  }
+
+  /* ---- SCROLL TO TOP ---- */
+  .scroll-top {
+    position: fixed;
+    bottom: 24px;
+    left: 24px;
+    width: 44px; height: 44px;
+    border-radius: 12px;
+    background: var(--card);
+    border: 1px solid var(--border);
+    display: flex; align-items: center; justify-content: center;
+    cursor: pointer;
+    font-size: 1.1rem;
+    transition: all 0.2s;
+    z-index: 100;
+    opacity: 0;
+    pointer-events: none;
+  }
+
+  .scroll-top.visible { opacity: 1; pointer-events: all; }
+  .scroll-top:hover { border-color: var(--accent); background: rgba(108,99,255,0.15); transform: translateY(-2px); }
+
+  /* ---- MOBILE NAV OVERLAY ---- */
+  .mobile-nav {
+    display: none;
+    position: fixed;
+    inset: 0;
+    background: rgba(10,10,15,0.98);
+    z-index: 200;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 24px;
+    backdrop-filter: blur(20px);
+  }
+
+  .mobile-nav.open { display: flex; }
+  .mobile-nav a { font-family: 'Syne', sans-serif; font-size: 1.6rem; font-weight: 700; color: var(--text); text-decoration: none; transition: color 0.2s; }
+  .mobile-nav a:hover { color: var(--accent); }
+  .mobile-close { position: absolute; top: 24px; right: 24px; background: none; border: none; color: var(--text); font-size: 1.5rem; cursor: pointer; }
+
+  /* ---- RESPONSIVE ---- */
+  @media (max-width: 768px) {
+    .nav-links { display: none; }
+    .hamburger { display: block; }
+    h1 { letter-spacing: -1px; }
+    .input-row { flex-direction: column; }
+    .platform-tabs { gap: 6px; }
+    .platform-tab { font-size: 0.78rem; padding: 7px 12px; }
+    .footer-top { grid-template-columns: 1fr 1fr; }
+    .ad-top { height: 60px; }
+    .result-preview { flex-direction: column; }
+    .result-thumb { width: 100%; height: 160px; }
+  }
+
+  @media (max-width: 480px) {
+    .footer-top { grid-template-columns: 1fr; }
+  }
+
+  /* ---- SEO CONTENT ---- */
+  .seo-content {
+    position: relative; z-index: 1;
+    max-width: 800px;
+    margin: 0 auto;
+    padding: 0 24px 80px;
+  }
+
+  .seo-content h2 {
+    font-family: 'Syne', sans-serif;
+    font-weight: 700;
+    font-size: 1.4rem;
+    margin-bottom: 12px;
+    margin-top: 32px;
+    color: var(--text);
+  }
+
+  .seo-content p { color: var(--light); font-size: 0.9rem; line-height: 1.8; margin-bottom: 12px; }
+
+  /* Marquee */
+  .marquee-wrap {
+    overflow: hidden;
+    padding: 16px 0;
+    background: var(--bg2);
+    border-top: 1px solid var(--border);
+    border-bottom: 1px solid var(--border);
+    position: relative; z-index: 1;
+  }
+
+  .marquee-track {
+    display: flex;
+    gap: 40px;
+    width: max-content;
+    animation: marquee 20s linear infinite;
+  }
+
+  .marquee-item {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    font-size: 0.85rem;
+    font-weight: 500;
+    color: var(--muted);
+    white-space: nowrap;
+    padding: 0 20px;
+  }
+
+  .marquee-item span { color: var(--text); }
+  .marquee-sep { color: var(--border); }
+
+  @keyframes marquee { from { transform: translateX(0); } to { transform: translateX(-50%); } }
+</style>
+</head>
+
+<body>
+
+<!-- Background blobs -->
+<div class="bg-blob blob1"></div>
+<div class="bg-blob blob2"></div>
+<div class="bg-blob blob3"></div>
+
+<!-- Mobile Nav -->
+<div class="mobile-nav" id="mobileNav">
+  <button class="mobile-close" onclick="closeMobileNav()">✕</button>
+  <a href="#downloader" onclick="closeMobileNav()">Downloader</a>
+  <a href="#platforms" onclick="closeMobileNav()">Platforms</a>
+  <a href="#how-it-works" onclick="closeMobileNav()">How It Works</a>
+  <a href="#faq" onclick="closeMobileNav()">FAQ</a>
+  <a href="#" onclick="closeMobileNav()" style="color: var(--accent);">Try Free</a>
+</div>
+
+<!-- Header -->
+<header>
+  <nav>
+    <a class="logo" href="#">
+      <div class="logo-icon">⚡</div>
+      Swift<span>Save</span>
+    </a>
+    <ul class="nav-links">
+      <li><a href="#platforms">Platforms</a></li>
+      <li><a href="#how-it-works">How To Use</a></li>
+      <li><a href="#features">Features</a></li>
+      <li><a href="#faq">FAQ</a></li>
+      <li><a href="#downloader" class="nav-cta">Download Now →</a></li>
+    </ul>
+    <button class="hamburger" onclick="openMobileNav()">☰</button>
+  </nav>
+</header>
+
+<!-- AdSense: Top Banner -->
+<div style="max-width:1200px;margin:0 auto;padding:0 24px;">
+  <div class="ad-space ad-top">Advertisement</div>
+</div>
+
+<!-- Hero -->
+<section class="hero" id="downloader">
+  <div class="hero-badge">
+    <div class="badge-dot"></div>
+    Free · No Login · No Watermark
+  </div>
+
+  <h1>
+    Download Any Video<br>
+    <span class="gradient-text">In Seconds</span>
+  </h1>
+
+  <p class="hero-sub">
+    Save videos, photos, Reels, Stories & more from Instagram, TikTok, YouTube, Facebook and 50+ platforms — in HD quality, instantly.
+  </p>
+
+  <!-- Platform Tabs -->
+  <div class="platform-tabs">
+    <div class="platform-tab active" onclick="selectPlatform(this, 'Instagram')">
+      <span class="platform-icon">📸</span> Instagram
+    </div>
+    <div class="platform-tab" onclick="selectPlatform(this, 'TikTok')">
+      <span class="platform-icon">🎵</span> TikTok
+    </div>
+    <div class="platform-tab" onclick="selectPlatform(this, 'YouTube')">
+      <span class="platform-icon">▶️</span> YouTube
+    </div>
+    <div class="platform-tab" onclick="selectPlatform(this, 'Facebook')">
+      <span class="platform-icon">👤</span> Facebook
+    </div>
+    <div class="platform-tab" onclick="selectPlatform(this, 'Twitter')">
+      <span class="platform-icon">🐦</span> Twitter/X
+    </div>
+    <div class="platform-tab" onclick="selectPlatform(this, 'Pinterest')">
+      <span class="platform-icon">📌</span> Pinterest
+    </div>
+  </div>
+
+  <!-- Download Box -->
+  <div class="download-box">
+    <div class="input-row">
+      <input
+        type="url"
+        class="url-input"
+        id="urlInput"
+        placeholder="Paste Instagram, TikTok, YouTube link here…"
+        oninput="onInputChange()"
+        onkeydown="if(event.key==='Enter') startDownload()"
+      >
+      <button class="paste-btn" onclick="pasteFromClipboard()" title="Paste from clipboard">
+        📋 Paste
+      </button>
+      <button class="download-btn" id="dlBtn" onclick="startDownload()">
+        <span class="btn-icon" id="btnIcon">⬇</span>
+        <span id="btnText">Download</span>
+      </button>
+    </div>
+
+    <div class="progress-bar" id="progressBar">
+      <div class="progress-fill" id="progressFill"></div>
+    </div>
+
+    <div class="input-hint">
+      <span class="hint-item"><span class="hint-dot"></span> Supports 50+ platforms</span>
+      <span class="hint-item"><span class="hint-dot"></span> HD / 4K quality</span>
+      <span class="hint-item"><span class="hint-dot"></span> No watermark</span>
+      <span class="hint-item"><span class="hint-dot"></span> Unlimited downloads</span>
+    </div>
+
+    <!-- Result area -->
+    <div class="result-area" id="resultArea">
+      <div class="result-preview">
+        <div class="result-thumb" id="resultThumb">🎬</div>
+        <div class="result-info">
+          <div class="result-title" id="resultTitle">Video found!</div>
+          <div class="result-meta" id="resultMeta">Select a quality to download</div>
+          <div class="quality-options" id="qualityOptions">
+            <!-- Populated by JS -->
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- Stats -->
+<div class="stats-strip">
+  <div class="stats-inner">
+    <div class="stat-item">
+      <div class="stat-number">50M+</div>
+      <div class="stat-label">Total Downloads</div>
+    </div>
+    <div class="stat-item">
+      <div class="stat-number">50+</div>
+      <div class="stat-label">Platforms Supported</div>
+    </div>
+    <div class="stat-item">
+      <div class="stat-number">4K</div>
+      <div class="stat-label">Max Quality</div>
+    </div>
+    <div class="stat-item">
+      <div class="stat-number">100%</div>
+      <div class="stat-label">Free & Unlimited</div>
+    </div>
+    <div class="stat-item">
+      <div class="stat-number">0</div>
+      <div class="stat-label">Login Required</div>
+    </div>
+  </div>
+</div>
+
+<!-- Marquee -->
+<div class="marquee-wrap">
+  <div class="marquee-track">
+    <div class="marquee-item">📸 <span>Instagram Reels</span></div>
+    <div class="marquee-item marquee-sep">✦</div>
+    <div class="marquee-item">🎵 <span>TikTok Videos</span></div>
+    <div class="marquee-item marquee-sep">✦</div>
+    <div class="marquee-item">▶️ <span>YouTube Shorts</span></div>
+    <div class="marquee-item marquee-sep">✦</div>
+    <div class="marquee-item">👤 <span>Facebook Videos</span></div>
+    <div class="marquee-item marquee-sep">✦</div>
+    <div class="marquee-item">🐦 <span>Twitter Videos</span></div>
+    <div class="marquee-item marquee-sep">✦</div>
+    <div class="marquee-item">📌 <span>Pinterest Videos</span></div>
+    <div class="marquee-item marquee-sep">✦</div>
+    <div class="marquee-item">🎞️ <span>IGTV</span></div>
+    <div class="marquee-item marquee-sep">✦</div>
+    <div class="marquee-item">📖 <span>Stories</span></div>
+    <div class="marquee-item marquee-sep">✦</div>
+    <!-- duplicate for seamless loop -->
+    <div class="marquee-item">📸 <span>Instagram Reels</span></div>
+    <div class="marquee-item marquee-sep">✦</div>
+    <div class="marquee-item">🎵 <span>TikTok Videos</span></div>
+    <div class="marquee-item marquee-sep">✦</div>
+    <div class="marquee-item">▶️ <span>YouTube Shorts</span></div>
+    <div class="marquee-item marquee-sep">✦</div>
+    <div class="marquee-item">👤 <span>Facebook Videos</span></div>
+    <div class="marquee-item marquee-sep">✦</div>
+    <div class="marquee-item">🐦 <span>Twitter Videos</span></div>
+    <div class="marquee-item marquee-sep">✦</div>
+    <div class="marquee-item">📌 <span>Pinterest Videos</span></div>
+    <div class="marquee-item marquee-sep">✦</div>
+    <div class="marquee-item">🎞️ <span>IGTV</span></div>
+    <div class="marquee-item marquee-sep">✦</div>
+    <div class="marquee-item">📖 <span>Stories</span></div>
+  </div>
+</div>
+
+<!-- Platforms -->
+<section class="section" id="platforms">
+  <div class="section-header">
+    <div class="section-label">Supported Platforms</div>
+    <h2 class="section-title">Download from <span style="color:var(--accent)">Anywhere</span></h2>
+    <p class="section-desc">SwiftSave works with all major social media platforms and video hosting sites.</p>
+  </div>
+
+  <div class="platform-grid">
+    <a class="platform-card" href="#downloader" style="--card-accent:#e1306c;">
+      <span class="p-icon">📸</span>
+      <div class="p-name">Instagram</div>
+      <div class="p-types">Videos · Photos · Reels<br>Stories · IGTV · Carousels</div>
+    </a>
+    <a class="platform-card" href="#downloader" style="--card-accent:#69C9D0;">
+      <span class="p-icon">🎵</span>
+      <div class="p-name">TikTok</div>
+      <div class="p-types">Videos · Slideshows<br>No watermark</div>
+    </a>
+    <a class="platform-card" href="#downloader" style="--card-accent:#FF0000;">
+      <span class="p-icon">▶️</span>
+      <div class="p-name">YouTube</div>
+      <div class="p-types">Videos · Shorts · Playlists<br>Audio (MP3)</div>
+    </a>
+    <a class="platform-card" href="#downloader" style="--card-accent:#1877F2;">
+      <span class="p-icon">👤</span>
+      <div class="p-name">Facebook</div>
+      <div class="p-types">Videos · Reels<br>Public content</div>
+    </a>
+    <a class="platform-card" href="#downloader" style="--card-accent:#1DA1F2;">
+      <span class="p-icon">🐦</span>
+      <div class="p-name">Twitter / X</div>
+      <div class="p-types">Videos · GIFs<br>HD quality</div>
+    </a>
+    <a class="platform-card" href="#downloader" style="--card-accent:#E60023;">
+      <span class="p-icon">📌</span>
+      <div class="p-name">Pinterest</div>
+      <div class="p-types">Videos · Images<br>GIFs</div>
+    </a>
+    <a class="platform-card" href="#downloader" style="--card-accent:#FF4500;">
+      <span class="p-icon">🎬</span>
+      <div class="p-name">Reddit</div>
+      <div class="p-types">Videos · GIFs<br>Posts</div>
+    </a>
+    <a class="platform-card" href="#downloader" style="--card-accent:#00B2FF;">
+      <span class="p-icon">💬</span>
+      <div class="p-name">Snapchat</div>
+      <div class="p-types">Stories · Spotlight<br>Public content</div>
+    </a>
+    <a class="platform-card" href="#downloader" style="--card-accent:#f90;">
+      <span class="p-icon">🎞️</span>
+      <div class="p-name">Dailymotion</div>
+      <div class="p-types">Videos · Channels<br>HD quality</div>
+    </a>
+    <a class="platform-card" href="#downloader" style="--card-accent:#43e8d8;">
+      <span class="p-icon">➕</span>
+      <div class="p-name">50+ More</div>
+      <div class="p-types">LinkedIn · Likee<br>Vimeo · and more</div>
+    </a>
+  </div>
+</section>
+
+<!-- AdSense: Mid Banner -->
+<div style="max-width:1200px;margin:0 auto;padding:0 24px;">
+  <div class="ad-space ad-mid">Advertisement – 970×250</div>
+</div>
+
+<!-- How It Works -->
+<section class="section" id="how-it-works">
+  <div class="section-header">
+    <div class="section-label">Simple Process</div>
+    <h2 class="section-title">Download in <span style="color:var(--accent3)">3 Steps</span></h2>
+    <p class="section-desc">No registration. No software. Just paste, click, and save.</p>
+  </div>
+
+  <div class="steps-grid">
+    <div class="step-card">
+      <div class="step-number">01</div>
+      <div class="step-icon-wrap">🔗</div>
+      <h3>Copy the Link</h3>
+      <p>Open Instagram, TikTok, YouTube or any supported platform. Tap the Share button and choose "Copy Link".</p>
+    </div>
+    <div class="step-card">
+      <div class="step-number">02</div>
+      <div class="step-icon-wrap" style="background:rgba(255,101,132,0.15);">📋</div>
+      <h3>Paste & Detect</h3>
+      <p>Paste the URL into the SwiftSave search box above. Our system automatically detects the platform and media type.</p>
+    </div>
+    <div class="step-card">
+      <div class="step-number">03</div>
+      <div class="step-icon-wrap" style="background:rgba(67,232,216,0.15);">⬇️</div>
+      <h3>Choose & Download</h3>
+      <p>Pick your preferred quality — HD, Full HD, or 4K. Tap Download and the file saves directly to your device.</p>
+    </div>
+    <div class="step-card">
+      <div class="step-number">04</div>
+      <div class="step-icon-wrap" style="background:rgba(245,200,66,0.15);">🎉</div>
+      <h3>Enjoy Offline</h3>
+      <p>Your video is saved to your Downloads folder. Watch it anytime — no internet needed, no expiry.</p>
+    </div>
+  </div>
+</section>
+
+<!-- Features -->
+<section class="section" id="features" style="padding-top:0;">
+  <div class="section-header">
+    <div class="section-label">Why SwiftSave</div>
+    <h2 class="section-title">Built for <span style="color:var(--accent2)">Speed & Privacy</span></h2>
+    <p class="section-desc">Every feature is designed to make your download experience fast, safe, and effortless.</p>
+  </div>
+
+  <div class="features-grid">
+    <div class="feature-card">
+      <div class="feature-icon" style="background:rgba(108,99,255,0.15);">⚡</div>
+      <h3>Lightning Fast</h3>
+      <p>Powered by globally distributed servers. Your link is processed and ready to download in under 3 seconds, no matter your location.</p>
+    </div>
+    <div class="feature-card">
+      <div class="feature-icon" style="background:rgba(255,101,132,0.15);">🎯</div>
+      <h3>Original Quality</h3>
+      <p>Zero compression. Zero re-encoding. What you download is exactly what was uploaded — up to 4K resolution with pristine audio.</p>
+    </div>
+    <div class="feature-card">
+      <div class="feature-icon" style="background:rgba(67,232,216,0.15);">🔒</div>
+      <h3>Privacy First</h3>
+      <p>We don't log your downloads. We don't track your URLs. We don't ask for your email. 100% anonymous, always.</p>
+    </div>
+    <div class="feature-card">
+      <div class="feature-icon" style="background:rgba(245,200,66,0.15);">📱</div>
+      <h3>All Devices</h3>
+      <p>Works flawlessly on Android, iPhone, iPad, Windows, Mac, and Linux. Any modern browser — Chrome, Safari, Firefox, Edge.</p>
+    </div>
+    <div class="feature-card">
+      <div class="feature-icon" style="background:rgba(108,99,255,0.15);">🚫</div>
+      <h3>No Watermark</h3>
+      <p>TikTok videos downloaded completely clean — no platform watermarks. Perfect for re-sharing or editing.</p>
+    </div>
+    <div class="feature-card">
+      <div class="feature-icon" style="background:rgba(255,101,132,0.15);">♾️</div>
+      <h3>Unlimited Downloads</h3>
+      <p>No daily caps. No rate limits. No subscription fees. Download as much as you want, whenever you want.</p>
+    </div>
+    <div class="feature-card">
+      <div class="feature-icon" style="background:rgba(67,232,216,0.15);">🖼️</div>
+      <h3>Photos & Carousels</h3>
+      <p>Download Instagram carousel albums with all photos in one click. Saves as individual high-res JPG files.</p>
+    </div>
+    <div class="feature-card">
+      <div class="feature-icon" style="background:rgba(245,200,66,0.15);">🎵</div>
+      <h3>Audio Extraction</h3>
+      <p>Extract audio from any video as MP3. Great for saving podcasts, music, or background sound for your projects.</p>
+    </div>
+    <div class="feature-card">
+      <div class="feature-icon" style="background:rgba(108,99,255,0.15);">🌐</div>
+      <h3>No App Required</h3>
+      <p>Everything runs in your browser. No extension to install, no app to download, no bloatware on your device.</p>
+    </div>
+  </div>
+</section>
+
+<!-- Formats Section -->
+<div class="formats-section">
+  <div class="section" style="padding:60px 24px;">
+    <div class="section-header">
+      <div class="section-label">Output Formats</div>
+      <h2 class="section-title">Flexible <span style="color:var(--accent3)">Format Options</span></h2>
+    </div>
+    <div class="formats-grid">
+      <div class="format-card">
+        <div class="format-badge">MP4</div>
+        <div class="format-desc">Universal video format. Works on every device and player. Best for general use.</div>
+      </div>
+      <div class="format-card">
+        <div class="format-badge">MP3</div>
+        <div class="format-desc">Audio only extraction. Perfect for music, podcasts, and voice recordings.</div>
+      </div>
+      <div class="format-card">
+        <div class="format-badge">JPG</div>
+        <div class="format-desc">High-resolution photos from Instagram posts and carousels at 1080px.</div>
+      </div>
+      <div class="format-card">
+        <div class="format-badge">WEBM</div>
+        <div class="format-desc">Web-optimized video format. Smaller file size with excellent quality.</div>
+      </div>
+      <div class="format-card">
+        <div class="format-badge">GIF</div>
+        <div class="format-desc">Convert short videos and clips to animated GIF format.</div>
+      </div>
+      <div class="format-card">
+        <div class="format-badge">4K UHD</div>
+        <div class="format-desc">Maximum quality downloads where available on supported platforms.</div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- Testimonials -->
+<section class="section">
+  <div class="section-header">
+    <div class="section-label">User Reviews</div>
+    <h2 class="section-title">Loved by <span style="color:var(--accent)">Millions</span></h2>
+    <p class="section-desc">Join millions of users who trust SwiftSave for their daily downloads.</p>
+  </div>
+
+  <div class="reviews-grid">
+    <div class="review-card">
+      <div class="stars">★★★★★</div>
+      <p class="review-text">"I've tried dozens of downloaders and SwiftSave is the only one that actually works every time. The speed is unreal and no annoying ads popping up mid-download."</p>
+      <div class="reviewer">
+        <div class="reviewer-avatar" style="background:linear-gradient(135deg,#6c63ff,#8b5cf6);">P</div>
+        <div>
+          <div class="reviewer-name">Priya Sharma</div>
+          <div class="reviewer-role">Social Media Manager</div>
+        </div>
+      </div>
+    </div>
+    <div class="review-card">
+      <div class="stars">★★★★★</div>
+      <p class="review-text">"The TikTok downloader without watermark is exactly what I needed for my video editing projects. Clean output, original quality. Saves me so much time."</p>
+      <div class="reviewer">
+        <div class="reviewer-avatar" style="background:linear-gradient(135deg,#ff6584,#e1306c);">A</div>
+        <div>
+          <div class="reviewer-name">Arjun Mehta</div>
+          <div class="reviewer-role">Content Creator</div>
+        </div>
+      </div>
+    </div>
+    <div class="review-card">
+      <div class="stars">★★★★★</div>
+      <p class="review-text">"Works perfectly on my iPhone without any app installs. I paste the Instagram link in Safari and it downloads immediately. Exactly what I needed."</p>
+      <div class="reviewer">
+        <div class="reviewer-avatar" style="background:linear-gradient(135deg,#43e8d8,#1877F2);">R</div>
+        <div>
+          <div class="reviewer-name">Riya Patel</div>
+          <div class="reviewer-role">Digital Strategist</div>
+        </div>
+      </div>
+    </div>
+    <div class="review-card">
+      <div class="stars">★★★★★</div>
+      <p class="review-text">"Finally a downloader that doesn't require login or track my activity. I download Reels daily for inspiration boards and SwiftSave never fails."</p>
+      <div class="reviewer">
+        <div class="reviewer-avatar" style="background:linear-gradient(135deg,#f5c842,#ff6584);">K</div>
+        <div>
+          <div class="reviewer-name">Karan Joshi</div>
+          <div class="reviewer-role">Graphic Designer</div>
+        </div>
+      </div>
+    </div>
+    <div class="review-card">
+      <div class="stars">★★★★★</div>
+      <p class="review-text">"The audio extraction feature is a game changer. I pull background music from videos for my projects without any complicated software."</p>
+      <div class="reviewer">
+        <div class="reviewer-avatar" style="background:linear-gradient(135deg,#6c63ff,#43e8d8);">M</div>
+        <div>
+          <div class="reviewer-name">Meera Das</div>
+          <div class="reviewer-role">Music Producer</div>
+        </div>
+      </div>
+    </div>
+    <div class="review-card">
+      <div class="stars">★★★★★</div>
+      <p class="review-text">"Super fast and simple. I travel a lot and download videos before flights. SwiftSave grabs 4K content in seconds. The best free tool I've found."</p>
+      <div class="reviewer">
+        <div class="reviewer-avatar" style="background:linear-gradient(135deg,#ff6584,#f5c842);">V</div>
+        <div>
+          <div class="reviewer-name">Vikram Nair</div>
+          <div class="reviewer-role">Travel Blogger</div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- AdSense: Second Mid -->
+<div style="max-width:1200px;margin:0 auto;padding:0 24px;">
+  <div class="ad-space" style="height:90px;margin-bottom:40px;">Advertisement – 728×90 Leaderboard</div>
+</div>
+
+<!-- FAQ -->
+<section class="section" id="faq" style="padding-top:0;">
+  <div class="section-header">
+    <div class="section-label">FAQ</div>
+    <h2 class="section-title">Common <span style="color:var(--accent2)">Questions</span></h2>
+  </div>
+
+  <div class="faq-list">
+    <div class="faq-item open">
+      <div class="faq-q" onclick="toggleFaq(this)">
+        Is SwiftSave completely free to use?
+        <div class="faq-arrow">▾</div>
+      </div>
+      <div class="faq-a">Yes, SwiftSave is 100% free with no hidden costs, subscriptions, or usage limits. You can download as many videos, photos, and stories as you like without paying anything.</div>
+    </div>
+    <div class="faq-item">
+      <div class="faq-q" onclick="toggleFaq(this)">
+        Do I need to create an account or log in?
+        <div class="faq-arrow">▾</div>
+      </div>
+      <div class="faq-a">No account, no login, no email required. Just paste the link and download. We don't collect any personal information from you.</div>
+    </div>
+    <div class="faq-item">
+      <div class="faq-q" onclick="toggleFaq(this)">
+        Can I download private Instagram videos?
+        <div class="faq-arrow">▾</div>
+      </div>
+      <div class="faq-a">No. SwiftSave only works with publicly accessible content. If a post is private or requires login to view, we cannot fetch it. This is by design — we respect user privacy.</div>
+    </div>
+    <div class="faq-item">
+      <div class="faq-q" onclick="toggleFaq(this)">
+        What video quality can I download?
+        <div class="faq-arrow">▾</div>
+      </div>
+      <div class="faq-a">We support downloads up to the original upload quality — which can be HD (720p), Full HD (1080p), 2K, or 4K depending on the platform and what the creator uploaded. We never compress or reduce quality.</div>
+    </div>
+    <div class="faq-item">
+      <div class="faq-q" onclick="toggleFaq(this)">
+        Does SwiftSave work on iPhone and Android?
+        <div class="faq-arrow">▾</div>
+      </div>
+      <div class="faq-a">Yes! SwiftSave works on all devices through your mobile browser (Safari on iOS, Chrome on Android). No app installation needed. On iPhone, files save to the Files app; on Android they go to your Downloads folder.</div>
+    </div>
+    <div class="faq-item">
+      <div class="faq-q" onclick="toggleFaq(this)">
+        Is downloading social media videos legal?
+        <div class="faq-arrow">▾</div>
+      </div>
+      <div class="faq-a">Downloading content for personal, offline viewing of public posts is generally considered acceptable. However, copyright always belongs to the original creator. Please do not redistribute, re-upload, or commercially use content without the creator's permission.</div>
+    </div>
+    <div class="faq-item">
+      <div class="faq-q" onclick="toggleFaq(this)">
+        Will SwiftSave save or log my download history?
+        <div class="faq-arrow">▾</div>
+      </div>
+      <div class="faq-a">Never. We do not log URLs you submit, we don't store download history, and we don't track users. Your downloads are processed in real-time and discarded immediately after delivery.</div>
+    </div>
+    <div class="faq-item">
+      <div class="faq-q" onclick="toggleFaq(this)">
+        How do I download TikTok videos without watermark?
+        <div class="faq-arrow">▾</div>
+      </div>
+      <div class="faq-a">Simply paste any TikTok video URL into the SwiftSave input box and click Download. Our system fetches the original watermark-free version directly from TikTok's servers. No extra steps needed.</div>
+    </div>
+  </div>
+</section>
+
+<!-- SEO Content -->
+<div class="seo-content">
+  <h2>What is SwiftSave?</h2>
+  <p>SwiftSave is a free, browser-based video downloader that lets you save content from Instagram, TikTok, YouTube, Facebook, Twitter/X, Pinterest, and 50+ other platforms. It requires no software installation, no account, and no technical knowledge.</p>
+
+  <h2>How to Download Instagram Reels</h2>
+  <p>Open Instagram and find the Reel you want to save. Tap the three-dot menu (⋯) and select "Copy Link." Then paste that link into SwiftSave's input box above and tap Download. Your Reel saves instantly in original quality.</p>
+
+  <h2>Download TikTok Videos Without Watermark</h2>
+  <p>SwiftSave fetches TikTok videos from the source, before the watermark is applied. Paste your TikTok video URL and download a clean, watermark-free MP4 file in seconds.</p>
+
+  <h2>Privacy & Security</h2>
+  <p>SwiftSave does not require you to log into any social media account. We process links server-side and immediately discard them. No cookies are stored for tracking, and no personal data is ever collected or sold.</p>
+</div>
+
+<!-- Footer -->
+<footer>
+  <div class="footer-inner">
+    <div class="footer-top">
+      <div class="footer-brand">
+        <a class="logo" href="#" style="display:inline-flex;">
+          <div class="logo-icon">⚡</div>
+          Swift<span>Save</span>
+        </a>
+        <p>Free, fast, and private social media video downloader. Download from 50+ platforms in HD quality — no login, no watermark, no limits.</p>
+        <div class="social-links">
+          <a class="social-link" href="#" title="Twitter">🐦</a>
+          <a class="social-link" href="#" title="Instagram">📸</a>
+          <a class="social-link" href="#" title="Telegram">✈️</a>
+          <a class="social-link" href="#" title="Reddit">🤖</a>
+        </div>
+      </div>
+      <div class="footer-col">
+        <h4>Downloaders</h4>
+        <ul>
+          <li><a href="#downloader">Instagram</a></li>
+          <li><a href="#downloader">TikTok</a></li>
+          <li><a href="#downloader">YouTube</a></li>
+          <li><a href="#downloader">Facebook</a></li>
+          <li><a href="#downloader">Twitter/X</a></li>
+          <li><a href="#downloader">Pinterest</a></li>
+        </ul>
+      </div>
+      <div class="footer-col">
+        <h4>Content Types</h4>
+        <ul>
+          <li><a href="#downloader">Video Download</a></li>
+          <li><a href="#downloader">Photo Download</a></li>
+          <li><a href="#downloader">Reels Downloader</a></li>
+          <li><a href="#downloader">Stories Downloader</a></li>
+          <li><a href="#downloader">IGTV Downloader</a></li>
+          <li><a href="#downloader">Audio (MP3)</a></li>
+        </ul>
+      </div>
+      <div class="footer-col">
+        <h4>Company</h4>
+        <ul>
+          <li><a href="#">About Us</a></li>
+          <li><a href="#">Contact</a></li>
+          <li><a href="#">Privacy Policy</a></li>
+          <li><a href="#">Terms of Use</a></li>
+          <li><a href="#">DMCA</a></li>
+          <li><a href="#">Sitemap</a></li>
+        </ul>
+      </div>
+    </div>
+
+    <div class="footer-bottom">
+      <div>© 2025 SwiftSave. All rights reserved. Not affiliated with Instagram, TikTok, YouTube or any social platform.</div>
+      <div style="display:flex;gap:16px;">
+        <a href="#">Privacy</a>
+        <a href="#">Terms</a>
+        <a href="#">DMCA</a>
+      </div>
+    </div>
+  </div>
+</footer>
+
+<!-- Toast -->
+<div class="toast" id="toast">
+  <span class="toast-icon" id="toastIcon">✅</span>
+  <span id="toastMsg">Copied to clipboard!</span>
+</div>
+
+<!-- Scroll to top -->
+<button class="scroll-top" id="scrollTop" onclick="window.scrollTo({top:0,behavior:'smooth'})">↑</button>
+
+<script>
+  // ---- Platform selection ----
+  let currentPlatform = 'Instagram';
+  const placeholders = {
+    Instagram: 'Paste Instagram post, Reel or Story link…',
+    TikTok: 'Paste TikTok video link…',
+    YouTube: 'Paste YouTube video or Shorts link…',
+    Facebook: 'Paste Facebook video link…',
+    Twitter: 'Paste Twitter/X video link…',
+    Pinterest: 'Paste Pinterest video or image link…',
+  };
+
+  function selectPlatform(el, name) {
+    document.querySelectorAll('.platform-tab').forEach(t => t.classList.remove('active'));
+    el.classList.add('active');
+    currentPlatform = name;
+    document.getElementById('urlInput').placeholder = placeholders[name] || 'Paste video link here…';
+    document.getElementById('urlInput').focus();
+    hideResult();
+  }
+
+  // ---- Paste from clipboard ----
+  async function pasteFromClipboard() {
+    try {
+      const text = await navigator.clipboard.readText();
+      document.getElementById('urlInput').value = text;
+      onInputChange();
+      showToast('📋', 'Link pasted from clipboard!');
+    } catch {
+      document.getElementById('urlInput').focus();
+      showToast('ℹ️', 'Click the input and paste with Ctrl+V');
+    }
+  }
+
+  function onInputChange() {
+    hideResult();
+  }
+
+  // ---- Mock Download Simulation ----
+  const mockData = {
+    Instagram: {
+      title: 'Instagram Reel — Original Post',
+      meta: '📸 Instagram · Video · Public',
+      thumb: '🎬',
+      qualities: [
+        { label: 'HD 720p', ext: 'MP4', tag: '', best: false },
+        { label: 'Full HD 1080p', ext: 'MP4', tag: 'BEST', best: true },
+        { label: 'Photo (JPG)', ext: 'JPG', tag: '', best: false },
+        { label: 'Audio Only', ext: 'MP3', tag: '', best: false },
+      ]
+    },
+    TikTok: {
+      title: 'TikTok Video — No Watermark',
+      meta: '🎵 TikTok · Video · Watermark-Free',
+      thumb: '🎵',
+      qualities: [
+        { label: 'HD 720p (No WM)', ext: 'MP4', tag: 'NO WM', best: false },
+        { label: 'Full HD 1080p (No WM)', ext: 'MP4', tag: 'BEST', best: true },
+        { label: 'Audio Only', ext: 'MP3', tag: '', best: false },
+      ]
+    },
+    YouTube: {
+      title: 'YouTube Video — Original Quality',
+      meta: '▶️ YouTube · Video',
+      thumb: '▶️',
+      qualities: [
+        { label: '720p HD', ext: 'MP4', tag: '', best: false },
+        { label: '1080p Full HD', ext: 'MP4', tag: '', best: false },
+        { label: '4K UHD', ext: 'MP4', tag: 'BEST', best: true },
+        { label: 'Audio (MP3)', ext: 'MP3', tag: '', best: false },
+      ]
+    },
+    default: {
+      title: 'Video Found!',
+      meta: '🎬 Social Media · Video',
+      thumb: '🎬',
+      qualities: [
+        { label: 'HD 720p', ext: 'MP4', tag: '', best: false },
+        { label: 'Full HD 1080p', ext: 'MP4', tag: 'BEST', best: true },
+        { label: 'Audio Only', ext: 'MP3', tag: '', best: false },
+      ]
+    }
+  };
+
+  function startDownload() {
+    const url = document.getElementById('urlInput').value.trim();
+    if (!url) {
+      showToast('⚠️', 'Please paste a video URL first!');
+      document.getElementById('urlInput').focus();
+      return;
+    }
+
+    if (!url.startsWith('http')) {
+      showToast('⚠️', 'Please enter a valid URL starting with http…');
+      return;
+    }
+
+    // Simulate loading
+    const btn = document.getElementById('dlBtn');
+    const icon = document.getElementById('btnIcon');
+    const txt = document.getElementById('btnText');
+    btn.disabled = true;
+    icon.textContent = '⟳';
+    btn.classList.add('loading');
+    txt.textContent = 'Fetching…';
+
+    const bar = document.getElementById('progressBar');
+    const fill = document.getElementById('progressFill');
+    bar.classList.add('show');
+
+    let progress = 0;
+    const interval = setInterval(() => {
+      progress += Math.random() * 25;
+      if (progress > 90) progress = 90;
+      fill.style.width = progress + '%';
+    }, 300);
+
+    setTimeout(() => {
+      clearInterval(interval);
+      fill.style.width = '100%';
+      setTimeout(() => {
+        bar.classList.remove('show');
+        fill.style.width = '0%';
+        btn.disabled = false;
+        icon.textContent = '⬇';
+        btn.classList.remove('loading');
+        txt.textContent = 'Download';
+        showResult();
+      }, 400);
+    }, 2000);
+  }
+
+  function showResult() {
+    const data = mockData[currentPlatform] || mockData.default;
+    document.getElementById('resultTitle').textContent = data.title;
+    document.getElementById('resultMeta').textContent = data.meta;
+    document.getElementById('resultThumb').textContent = data.thumb;
+
+    const opts = document.getElementById('qualityOptions');
+    opts.innerHTML = data.qualities.map(q => `
+      <button class="quality-btn ${q.best ? 'best' : ''}" onclick="triggerDownload('${q.label}', '${q.ext}')">
+        ${q.best ? '⬇ ' : ''}${q.label}
+        ${q.tag ? `<span class="quality-tag">${q.tag}</span>` : ''}
+        .${q.ext}
+      </button>
+    `).join('');
+
+    document.getElementById('resultArea').classList.add('show');
+  }
+
+  function hideResult() {
+    document.getElementById('resultArea').classList.remove('show');
+  }
+
+  function triggerDownload(quality, ext) {
+    showToast('✅', `Downloading ${quality} .${ext} — Check your Downloads folder!`);
+    // In production, this would trigger the actual file download
+  }
+
+  // ---- FAQ ----
+  function toggleFaq(el) {
+    const item = el.parentElement;
+    const isOpen = item.classList.contains('open');
+    document.querySelectorAll('.faq-item').forEach(i => i.classList.remove('open'));
+    if (!isOpen) item.classList.add('open');
+  }
+
+  // ---- Toast ----
+  function showToast(icon, msg) {
+    const toast = document.getElementById('toast');
+    document.getElementById('toastIcon').textContent = icon;
+    document.getElementById('toastMsg').textContent = msg;
+    toast.classList.add('show');
+    clearTimeout(window._toastTimer);
+    window._toastTimer = setTimeout(() => toast.classList.remove('show'), 3200);
+  }
+
+  // ---- Mobile Nav ----
+  function openMobileNav() { document.getElementById('mobileNav').classList.add('open'); }
+  function closeMobileNav() { document.getElementById('mobileNav').classList.remove('open'); }
+
+  // ---- Scroll to top ----
+  window.addEventListener('scroll', () => {
+    const btn = document.getElementById('scrollTop');
+    if (window.scrollY > 400) btn.classList.add('visible');
+    else btn.classList.remove('visible');
+  });
+
+  // ---- Intersection Observer for animations ----
+  const observer = new IntersectionObserver((entries) => {
+    entries.forEach(e => {
+      if (e.isIntersecting) {
+        e.target.style.opacity = '1';
+        e.target.style.transform = 'translateY(0)';
+      }
+    });
+  }, { threshold: 0.1 });
+
+  document.querySelectorAll('.feature-card, .step-card, .review-card, .platform-card, .format-card').forEach(el => {
+    el.style.opacity = '0';
+    el.style.transform = 'translateY(20px)';
+    el.style.transition = 'opacity 0.5s ease, transform 0.5s ease, border-color 0.3s, box-shadow 0.3s';
+    observer.observe(el);
+  });
+
+  // Animated counter
+  function animateCount(el, target, suffix) {
+    let start = 0;
+    const step = target / 60;
+    const timer = setInterval(() => {
+      start += step;
+      if (start >= target) { el.textContent = target + suffix; clearInterval(timer); return; }
+      el.textContent = Math.floor(start) + suffix;
+    }, 16);
+  }
+
+  const statObs = new IntersectionObserver((entries) => {
+    entries.forEach(e => {
+      if (e.isIntersecting) {
+        statObs.unobserve(e.target);
+        const nums = e.target.querySelectorAll('.stat-number');
+        nums[0] && animateCount(nums[0], 50, 'M+');
+        nums[1] && animateCount(nums[1], 50, '+');
+      }
+    });
+  }, { threshold: 0.5 });
+
+  const strip = document.querySelector('.stats-strip');
+  if (strip) statObs.observe(strip);
+</script>
+</body>
+</html>
